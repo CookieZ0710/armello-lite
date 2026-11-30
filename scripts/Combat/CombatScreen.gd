@@ -26,7 +26,15 @@ enum DiceFace {
 @onready var defender_name : Label = $Background/MainLayout/TopSection/DefenderInfo/DefenderName
 
 @onready var attacker_health: ProgressBar = $Background/MainLayout/TopSection/AttackerInfo/AttackerHealthbar
+@onready var attacker_health_text: Label = $Background/MainLayout/TopSection/AttackerInfo/AttackerHealthbar/HealthText
 @onready var defender_health: ProgressBar = $Background/MainLayout/TopSection/DefenderInfo/DefenderHealthbar
+@onready var defender_health_text: Label = $Background/MainLayout/TopSection/DefenderInfo/DefenderHealthbar/HealthText
+
+@export_group("Health Bar Colors")
+@export var healthy_color: Color = Color(0.25, 0.8, 0,2)
+@export var critical_color: Color = Color(0.85, 0.15, 0,15)
+var attacker_health_style: StyleBoxFlat
+var defender_health_style: StyleBoxFlat
 
 @onready var phase_icon: TextureRect = $Background/MainLayout/TopSection/PhaseIndicator/PhaseIcon
 
@@ -37,22 +45,24 @@ enum DiceFace {
 
 #BOTTOM
 #ATK STATS
-@onready var attacker_body : Label = $Background/MainLayout/BottomSection/AttackerStats/AttackerBody
-@onready var attacker_fight : Label = $Background/MainLayout/BottomSection/AttackerStats/AttackerFight
-@onready var attacker_wits : Label = $Background/MainLayout/BottomSection/AttackerStats/AttackerWits
-@onready var attacker_spirit : Label = $Background/MainLayout/BottomSection/AttackerStats/AttackerSpirit
-@onready var attacker_rot : Label = $Background/MainLayout/BottomSection/AttackerStats/AttackerRot
-@onready var attacker_bonus_dice : Label = $Background/MainLayout/BottomSection/AttackerStats/AttackerBonusDice
-@onready var attacker_bonus_def : Label = $Background/MainLayout/BottomSection/AttackerStats/AttackerBonusDef
+@onready var attacker_stats_panel: PanelContainer = $Background/MainLayout/BottomSection/AttackerStatsPanel
+@onready var attacker_body : Label = $Background/MainLayout/BottomSection/AttackerStatsPanel/AttackerStats/AttackerBody
+@onready var attacker_fight : Label = $Background/MainLayout/BottomSection/AttackerStatsPanel/AttackerStats/AttackerFight
+@onready var attacker_wits : Label = $Background/MainLayout/BottomSection/AttackerStatsPanel/AttackerStats/AttackerWits
+@onready var attacker_spirit : Label = $Background/MainLayout/BottomSection/AttackerStatsPanel/AttackerStats/AttackerSpirit
+@onready var attacker_rot : Label = $Background/MainLayout/BottomSection/AttackerStatsPanel/AttackerStats/AttackerRot
+@onready var attacker_bonus_dice : Label = $Background/MainLayout/BottomSection/AttackerStatsPanel/AttackerStats/AttackerBonusDice
+@onready var attacker_bonus_def : Label = $Background/MainLayout/BottomSection/AttackerStatsPanel/AttackerStats/AttackerBonusDef
 
 #DFN STATS
-@onready var defender_body : Label = $Background/MainLayout/BottomSection/DefenderStats/DefenderBody
-@onready var defender_fight : Label = $Background/MainLayout/BottomSection/DefenderStats/DefenderFight
-@onready var defender_wits : Label = $Background/MainLayout/BottomSection/DefenderStats/DefenderWits
-@onready var defender_spirit : Label = $Background/MainLayout/BottomSection/DefenderStats/DefenderSpirit
-@onready var defender_rot : Label = $Background/MainLayout/BottomSection/DefenderStats/DefenderRot
-@onready var defender_bonus_dice : Label = $Background/MainLayout/BottomSection/DefenderStats/DefenderBonusDice
-@onready var defender_bonus_def : Label = $Background/MainLayout/BottomSection/DefenderStats/DefenderBonusDef
+@onready var defender_stats_panel: PanelContainer = $Background/MainLayout/BottomSection/DefenderStatsPanel
+@onready var defender_body : Label = $Background/MainLayout/BottomSection/DefenderStatsPanel/DefenderStats/DefenderBody
+@onready var defender_fight : Label = $Background/MainLayout/BottomSection/DefenderStatsPanel/DefenderStats/DefenderFight
+@onready var defender_wits : Label = $Background/MainLayout/BottomSection/DefenderStatsPanel/DefenderStats/DefenderWits
+@onready var defender_spirit : Label = $Background/MainLayout/BottomSection/DefenderStatsPanel/DefenderStats/DefenderSpirit
+@onready var defender_rot : Label = $Background/MainLayout/BottomSection/DefenderStatsPanel/DefenderStats/DefenderRot
+@onready var defender_bonus_dice : Label = $Background/MainLayout/BottomSection/DefenderStatsPanel/DefenderStats/DefenderBonusDice
+@onready var defender_bonus_def : Label = $Background/MainLayout/BottomSection/DefenderStatsPanel/DefenderStats/DefenderBonusDef
 
 #DICE
 @onready var attacker_dice_grid: GridContainer = $Background/MainLayout/BottomSection/AttackerDice
@@ -68,6 +78,12 @@ var defender_dice_slots: Array[TextureRect] = []
 func _ready() -> void:
 	style_roll_button()
 	
+	attacker_health_style = setup_health_bar(attacker_health)
+	defender_health_style = setup_health_bar(defender_health)
+	
+	style_stats_panel(attacker_stats_panel)
+	style_stats_panel(defender_stats_panel)
+	
 	roll_button.pressed.connect(_on_roll_pressed)
 	return_button.pressed.connect(func(): return_requested.emit())
 	
@@ -78,11 +94,21 @@ func show_encounter(context: CombatContext, is_night: bool) -> void:
 	defender_name.text = get_character_name(context.defender)
 
 	#HEALTH
-	attacker_health.max_value = context.attacker_body
-	attacker_health.value = context.attacker_current_health
+	update_health_display(
+		attacker_health,
+		attacker_health_text,
+		attacker_health_style,
+		context.attacker_current_health,
+		context.attacker_body
+	)
 	
-	defender_health.max_value = context.defender_body
-	defender_health.value = context.defender_current_health
+	update_health_display(
+		defender_health,
+		defender_health_text,
+		defender_health_style,
+		context.defender_current_health,
+		context.defender_body
+	)
 	
 	#PHASE INDICATOR
 	if is_night:
@@ -120,13 +146,69 @@ func show_encounter(context: CombatContext, is_night: bool) -> void:
 	show()
 
 
+func setup_health_bar(bar: ProgressBar) -> StyleBoxFlat:
+	bar.show_percentage = false
+	bar.custom_minimum_size.y = 26
+	
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = healthy_color
+	fill.set_corner_radius_all(4)
+	
+	var background := StyleBoxFlat.new()
+	background.bg_color = Color(0.16, 0.16, 0.18)
+	background.set_corner_radius_all(4)
+	
+	bar.add_theme_stylebox_override("fill", fill)
+	bar.add_theme_stylebox_override("background", background)
+	
+	return fill
+
+
+func update_health_display(
+	bar: ProgressBar,
+	label: Label,
+	fill_style: StyleBoxFlat,
+	current_health: int,
+	max_health: int
+) -> void:
+	bar.max_value = max_health
+	bar.value = current_health
+	
+	label.text = "%d / %d" % [current_health, max_health]
+	var health_percentage := 0.0
+	
+	if max_health > 0:
+		health_percentage = float(current_health) / max_health
+	
+	if health_percentage < 0.25:
+		fill_style.bg_color = critical_color
+	else:
+		fill_style.bg_color = healthy_color
+
+
 func get_character_name(character: Node) -> String:
 	if character.character_data != null:
 		return character.character_data.character_name
 	
 	return character.name
+
+
+func style_stats_panel(panel: PanelContainer) -> void:
+	var style := StyleBoxFlat.new()
 	
-		
+	style.bg_color = Color(0.16, 0.18, 0.22, 0.95)
+	style.border_color = Color(0.38, 0.42, 0.48)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(10)
+	
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	style.content_margin_top = 12
+	style.content_margin_bottom = 12
+	
+	panel.add_theme_stylebox_override("panel", style)
+	
+
 func clear_dice_slots() -> void:
 	for child in attacker_dice_grid.get_children():
 		child.queue_free()

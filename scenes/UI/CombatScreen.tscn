@@ -55,6 +55,16 @@ layout_mode = 2
 [node name="AttackerHealthbar" type="ProgressBar" parent="Background/MainLayout/TopSection/AttackerInfo" unique_id=660393709]
 layout_mode = 2
 
+[node name="HealthText" type="Label" parent="Background/MainLayout/TopSection/AttackerInfo/AttackerHealthbar" unique_id=213370064]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="PhaseIndicator" type="CenterContainer" parent="Background/MainLayout/TopSection" unique_id=1589079366]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
@@ -80,6 +90,16 @@ horizontal_alignment = 2
 layout_mode = 2
 fill_mode = 1
 
+[node name="HealthText" type="Label" parent="Background/MainLayout/TopSection/DefenderInfo/DefenderHealthbar" unique_id=676558880]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="PortraitSection" type="HBoxContainer" parent="Background/MainLayout" unique_id=1722619704]
 layout_mode = 2
 size_flags_vertical = 3
@@ -102,30 +122,33 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="AttackerStats" type="VBoxContainer" parent="Background/MainLayout/BottomSection" unique_id=519209878]
+[node name="AttackerStatsPanel" type="PanelContainer" parent="Background/MainLayout/BottomSection" unique_id=31066157]
+layout_mode = 2
+
+[node name="AttackerStats" type="VBoxContainer" parent="Background/MainLayout/BottomSection/AttackerStatsPanel" unique_id=519209878]
 layout_mode = 2
 size_flags_horizontal = 3
 alignment = 1
 
-[node name="AttackerBody" type="Label" parent="Background/MainLayout/BottomSection/AttackerStats" unique_id=85099059]
+[node name="AttackerBody" type="Label" parent="Background/MainLayout/BottomSection/AttackerStatsPanel/AttackerStats" unique_id=85099059]
 layout_mode = 2
 
-[node name="AttackerFight" type="Label" parent="Background/MainLayout/BottomSection/AttackerStats" unique_id=1106288173]
+[node name="AttackerFight" type="Label" parent="Background/MainLayout/BottomSection/AttackerStatsPanel/AttackerStats" unique_id=1106288173]
 layout_mode = 2
 
-[node name="AttackerWits" type="Label" parent="Background/MainLayout/BottomSection/AttackerStats" unique_id=1278619595]
+[node name="AttackerWits" type="Label" parent="Background/MainLayout/BottomSection/AttackerStatsPanel/AttackerStats" unique_id=1278619595]
 layout_mode = 2
 
-[node name="AttackerSpirit" type="Label" parent="Background/MainLayout/BottomSection/AttackerStats" unique_id=506995457]
+[node name="AttackerSpirit" type="Label" parent="Background/MainLayout/BottomSection/AttackerStatsPanel/AttackerStats" unique_id=506995457]
 layout_mode = 2
 
-[node name="AttackerRot" type="Label" parent="Background/MainLayout/BottomSection/AttackerStats" unique_id=1376522357]
+[node name="AttackerRot" type="Label" parent="Background/MainLayout/BottomSection/AttackerStatsPanel/AttackerStats" unique_id=1376522357]
 layout_mode = 2
 
-[node name="AttackerBonusDice" type="Label" parent="Background/MainLayout/BottomSection/AttackerStats" unique_id=1681831782]
+[node name="AttackerBonusDice" type="Label" parent="Background/MainLayout/BottomSection/AttackerStatsPanel/AttackerStats" unique_id=1681831782]
 layout_mode = 2
 
-[node name="AttackerBonusDef" type="Label" parent="Background/MainLayout/BottomSection/AttackerStats" unique_id=1979663506]
+[node name="AttackerBonusDef" type="Label" parent="Background/MainLayout/BottomSection/AttackerStatsPanel/AttackerStats" unique_id=1979663506]
 layout_mode = 2
 
 [node name="AttackerDice" type="GridContainer" parent="Background/MainLayout/BottomSection" unique_id=827441664]
@@ -138,36 +161,39 @@ size_flags_vertical = 4
 [node name="DefenderDice" type="GridContainer" parent="Background/MainLayout/BottomSection" unique_id=1478855978]
 layout_mode = 2
 
-[node name="DefenderStats" type="VBoxContainer" parent="Background/MainLayout/BottomSection" unique_id=815826905]
+[node name="DefenderStatsPanel" type="PanelContainer" parent="Background/MainLayout/BottomSection" unique_id=957287459]
+layout_mode = 2
+
+[node name="DefenderStats" type="VBoxContainer" parent="Background/MainLayout/BottomSection/DefenderStatsPanel" unique_id=815826905]
 layout_mode = 2
 size_flags_horizontal = 3
 alignment = 1
 
-[node name="DefenderBody" type="Label" parent="Background/MainLayout/BottomSection/DefenderStats" unique_id=409094798]
+[node name="DefenderBody" type="Label" parent="Background/MainLayout/BottomSection/DefenderStatsPanel/DefenderStats" unique_id=409094798]
 layout_mode = 2
 horizontal_alignment = 2
 
-[node name="DefenderFight" type="Label" parent="Background/MainLayout/BottomSection/DefenderStats" unique_id=1520615782]
+[node name="DefenderFight" type="Label" parent="Background/MainLayout/BottomSection/DefenderStatsPanel/DefenderStats" unique_id=1520615782]
 layout_mode = 2
 horizontal_alignment = 2
 
-[node name="DefenderWits" type="Label" parent="Background/MainLayout/BottomSection/DefenderStats" unique_id=1731836389]
+[node name="DefenderWits" type="Label" parent="Background/MainLayout/BottomSection/DefenderStatsPanel/DefenderStats" unique_id=1731836389]
 layout_mode = 2
 horizontal_alignment = 2
 
-[node name="DefenderSpirit" type="Label" parent="Background/MainLayout/BottomSection/DefenderStats" unique_id=2086138458]
+[node name="DefenderSpirit" type="Label" parent="Background/MainLayout/BottomSection/DefenderStatsPanel/DefenderStats" unique_id=2086138458]
 layout_mode = 2
 horizontal_alignment = 2
 
-[node name="DefenderRot" type="Label" parent="Background/MainLayout/BottomSection/DefenderStats" unique_id=533552207]
+[node name="DefenderRot" type="Label" parent="Background/MainLayout/BottomSection/DefenderStatsPanel/DefenderStats" unique_id=533552207]
 layout_mode = 2
 horizontal_alignment = 2
 
-[node name="DefenderBonusDice" type="Label" parent="Background/MainLayout/BottomSection/DefenderStats" unique_id=1360040672]
+[node name="DefenderBonusDice" type="Label" parent="Background/MainLayout/BottomSection/DefenderStatsPanel/DefenderStats" unique_id=1360040672]
 layout_mode = 2
 horizontal_alignment = 2
 
-[node name="DefenderBonusDef" type="Label" parent="Background/MainLayout/BottomSection/DefenderStats" unique_id=1978437308]
+[node name="DefenderBonusDef" type="Label" parent="Background/MainLayout/BottomSection/DefenderStatsPanel/DefenderStats" unique_id=1978437308]
 layout_mode = 2
 horizontal_alignment = 2
 
