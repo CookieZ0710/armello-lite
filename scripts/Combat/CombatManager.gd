@@ -188,7 +188,7 @@ func generate_and_resolve_dice(state: CombatantCombatState, amount: int, charact
 	for i in range (amount):
 		var face: int = randi_range(
 			CombatDice.Face.SWORD,
-			CombatDice.Face.ROT,
+			CombatDice.Face.WILD,
 		)
 		
 		var dice := CombatDice.new(face, state.roll_number)
