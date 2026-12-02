@@ -124,6 +124,7 @@ size_flags_vertical = 3
 
 [node name="AttackerStatsPanel" type="PanelContainer" parent="Background/MainLayout/BottomSection" unique_id=31066157]
 layout_mode = 2
+size_flags_horizontal = 2
 
 [node name="AttackerStats" type="VBoxContainer" parent="Background/MainLayout/BottomSection/AttackerStatsPanel" unique_id=519209878]
 layout_mode = 2
@@ -153,16 +154,20 @@ layout_mode = 2
 
 [node name="AttackerDice" type="GridContainer" parent="Background/MainLayout/BottomSection" unique_id=827441664]
 layout_mode = 2
+size_flags_horizontal = 6
 
 [node name="RollButton" type="Button" parent="Background/MainLayout/BottomSection" unique_id=1531651097]
 layout_mode = 2
+size_flags_horizontal = 6
 size_flags_vertical = 4
 
 [node name="DefenderDice" type="GridContainer" parent="Background/MainLayout/BottomSection" unique_id=1478855978]
 layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="DefenderStatsPanel" type="PanelContainer" parent="Background/MainLayout/BottomSection" unique_id=957287459]
 layout_mode = 2
+size_flags_horizontal = 10
 
 [node name="DefenderStats" type="VBoxContainer" parent="Background/MainLayout/BottomSection/DefenderStatsPanel" unique_id=815826905]
 layout_mode = 2

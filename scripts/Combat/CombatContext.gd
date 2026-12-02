@@ -4,6 +4,9 @@ extends RefCounted
 var attacker: Node
 var defender: Node
 
+var attacker_state: CombatantCombatState
+var defender_state: CombatantCombatState
+
 var attacker_fight: int
 var defender_fight: int
 
@@ -23,6 +26,9 @@ var attacker_total_dice: int
 var defender_total_dice: int
 
 var defender_terrain_bonus: int = 0
+var is_night: bool = false
+var initial_roll_completed: bool = false
 
-var attacker_results: Array[int] = []
-var defender_results: Array[int] = []
+func _init() -> void:
+	attacker_state = CombatantCombatState.new()
+	defender_state = CombatantCombatState.new()

@@ -1,15 +1,9 @@
 extends Node
 
-const DICE_FACES: Array[String] = [
-	"⚔",  # Sword
-	"🛡",  # Shield
-	"☀",  # Sun
-	"☾",  # Moon
-	"☠",  # Rot
-	"★"   # Wild
-]
+const CORRUPTION_THRESHOLD: int = 5
 
 var combat_active: bool = false
+var is_resolving_dice: bool = false
 
 var attacker: Node = null
 var defender: Node = null
@@ -40,6 +34,11 @@ func begin_combat(new_attacker: Node, new_defender: Node) -> void:
 	combat_active = true
 	
 	combat_context = CombatContext.new()
+	combat_context.attacker = attacker
+	combat_context.defender = defender
+	combat_context.attacker_state.character = attacker
+	combat_context.defender_state.character = defender
+	combat_context.is_night = turn_manager.is_night
 	
 	calculate_combat()
 	
@@ -52,8 +51,8 @@ func begin_combat(new_attacker: Node, new_defender: Node) -> void:
 func calculate_combat() -> void:
 	var context = combat_context
 	
-	context.attacker = attacker
-	context.defender = defender
+	#context.attacker = attacker
+	#context.defender = defender
 
 	context.attacker_fight = attacker.character_data.fight
 	context.defender_fight = defender.character_data.fight
@@ -108,28 +107,162 @@ func roll_dice() -> void:
 	if not combat_active or combat_context == null:
 		return
 	
-	combat_context.attacker_results.clear()
-	combat_context.defender_results.clear()
+	if is_resolving_dice:
+		return
 	
-	for i in range(combat_context.attacker_total_dice):
-		combat_context.attacker_results.append(
-			randi_range(0,5)
+	is_resolving_dice = true
+	
+	var attacker_faces: Array[int] = []
+	var defender_faces: Array[int] = []
+	
+	var attacker_amount: int
+	var defender_amount: int
+	
+	var attacker_state = combat_context.attacker_state
+	var defender_state = combat_context.defender_state
+	
+	if not combat_context.initial_roll_completed:
+		attacker_amount = combat_context.attacker_total_dice
+		defender_amount = combat_context.defender_total_dice
+	
+		combat_context.initial_roll_completed = true
+	else: 
+		attacker_amount = attacker_state.pending_bonus_rolls
+		defender_amount = defender_state.pending_bonus_rolls
+		
+		attacker_state.pending_bonus_rolls = 0
+		defender_state.pending_bonus_rolls = 0
+	
+	if attacker_amount > 0: 
+		attacker_state.roll_number += 1
+		
+		attacker_faces = generate_and_resolve_dice(
+			attacker_state,
+			attacker_amount,
+			combat_context.attacker_rot,
+			combat_context.is_night
 		)
 	
-	for i in range(combat_context.defender_total_dice):
-		combat_context.defender_results.append(
-			randi_range(0,5)
+	if defender_amount > 0: 
+		defender_state.roll_number += 1
+		
+		defender_faces = generate_and_resolve_dice(
+			defender_state,
+			defender_amount,
+			combat_context.defender_rot,
+			combat_context.is_night
 		)
-
+	
+	if combat_context.initial_roll_completed:
+		combat_screen.append_roll_slots(
+			attacker_amount if attacker_state.roll_number > 1 else 0,
+			defender_amount if defender_state.roll_number > 1 else 0,
+		)
+	
 	await combat_screen.animate_roll(
-		combat_context.attacker_results,
-		combat_context.defender_results
+		attacker_faces,
+		defender_faces
 	)
 	
-	print("=== Dice Roll Complete ===")
-	print("Attacker: ", combat_context.attacker_results)
-	print("Defender: ", combat_context.defender_results)
+	if not combat_active or combat_context == null:
+		is_resolving_dice = false
+		return
 	
+	print_dice_state("Attacker", attacker_state)
+	print_dice_state("Defender", defender_state)
+	
+	var has_pending_rolls = (
+		attacker_state.pending_bonus_rolls > 0
+		or
+		defender_state.pending_bonus_rolls > 0
+	)
+	
+	combat_screen.set_roll_button_enabled(has_pending_rolls)
+	
+	is_resolving_dice = false
+
+
+func generate_and_resolve_dice(state: CombatantCombatState, amount: int, character_rot: int, is_night: bool) -> Array[int]:
+	var generated_faces: Array[int] = []
+	
+	for i in range (amount):
+		var face: int = randi_range(
+			CombatDice.Face.SWORD,
+			CombatDice.Face.ROT,
+		)
+		
+		var dice := CombatDice.new(face, state.roll_number)
+		
+		classify_dice(dice, character_rot, is_night)
+		
+		state.rolled_dice.append(dice)
+		
+		match dice.result:
+			CombatDice.Result.DAMAGE:
+				state.damage_dice.append(dice)
+				
+			CombatDice.Result.BLOCK:
+				state.block_dice.append(dice)
+			
+			CombatDice.Result.MISS:
+				pass
+			
+			CombatDice.Result.CRIT:
+				state.damage_dice.append(dice)
+				state.pending_bonus_rolls += 1
+			
+		generated_faces.append(dice.face)
+	
+	return generated_faces
+
+
+func classify_dice(dice: CombatDice, character_rot: int, is_night: bool) -> void:
+	match dice.face:
+		CombatDice.Face.SWORD:
+			dice.result = CombatDice.Result.DAMAGE
+		
+		CombatDice.Face.SHIELD:
+			dice.result = CombatDice.Result.BLOCK
+		
+		CombatDice.Face.SUN:
+			if not is_night:
+				dice.result = CombatDice.Result.DAMAGE
+			else: 
+				dice.result = CombatDice.Result.MISS
+		
+		CombatDice.Face.MOON:
+			if is_night:
+				dice.result = CombatDice.Result.DAMAGE
+			else: 
+				dice.result = CombatDice.Result.MISS
+		
+		CombatDice.Face.WILD:
+			if character_rot < CORRUPTION_THRESHOLD:
+				dice.result = CombatDice.Result.CRIT
+			else: 
+				dice.result = CombatDice.Result.MISS
+		
+		CombatDice.Face.ROT:
+			if character_rot >= CORRUPTION_THRESHOLD:
+				dice.result = CombatDice.Result.CRIT
+			else: 
+				dice.result = CombatDice.Result.MISS
+
+
+func print_dice_state(label: String, state: CombatantCombatState) -> void:
+	print("=== ", label, " Dice Results === ")
+	
+	for dice in state.rolled_dice:
+		var face_name = CombatDice.Face.keys()[dice.face]
+		var result_name = CombatDice.Result.keys()[dice.result]
+		
+		print("Roll", dice.roll_number, ": ", face_name, " -> ", result_name)
+		
+	
+	print("Total Damage Dice: ", state.damage_dice.size())
+	print("Total Block Dice: ", state.block_dice.size())
+	print("Pending Bonus Dice: ", state.pending_bonus_rolls)
+
 
 func end_combat() -> void:
 		if not combat_active:
@@ -143,4 +276,5 @@ func end_combat() -> void:
 		defender = null
 		combat_context = null
 		
+		is_resolving_dice = false
 		combat_active = false

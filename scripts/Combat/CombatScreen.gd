@@ -274,20 +274,29 @@ func animate_roll(
 	attacker_result: Array[int], 
 	defender_result: Array[int]
 ) -> void:
-	var all_slots = attacker_dice_slots + defender_dice_slots
+	var batch_slots: Array[TextureRect] = []
 	
-	for round in range(15):
-		for slot in all_slots:
-			slot.texture = get_face_texture(randi_range(0,5))
+	var attacker_start := attacker_dice_slots.size() - attacker_result.size()
+	var defender_start := defender_dice_slots.size() - defender_result.size()
+
+	for i in range(attacker_result.size()):
+		batch_slots.append(attacker_dice_slots[attacker_start + i])
+	
+	for i in range(defender_result.size()):
+		batch_slots.append(defender_dice_slots[defender_start + i])
 		
+	for i in range(15):
+		for slot in batch_slots:
+			slot.texture = get_face_texture(randi_range(0,5))
+			
 		await get_tree().create_timer(0.07).timeout
 	
 	for i in range(attacker_result.size()):
-		attacker_dice_slots[i].texture = get_face_texture(attacker_result[i])
+		attacker_dice_slots[attacker_start + i].texture = get_face_texture(attacker_result[i])
 	
 	for i in range(defender_result.size()):
-		defender_dice_slots[i].texture = get_face_texture(defender_result[i])
-
+		defender_dice_slots[defender_start + i].texture = get_face_texture(defender_result[i])
+		
 
 func style_roll_button() -> void:
 	roll_button.text = "ROLL"
@@ -316,3 +325,20 @@ func _on_roll_pressed() -> void:
 	
 	roll_button.disabled = true
 	roll_requested.emit()
+
+
+func append_roll_slots(attacker_amount: int, defender_amount: int) -> void:
+	if attacker_amount > 0:
+		create_dice_slots(attacker_dice_grid, attacker_amount, attacker_dice_slots)
+	
+	if defender_amount > 0:
+		create_dice_slots(defender_dice_grid, defender_amount, defender_dice_slots)
+		
+
+func set_roll_button_enabled(enabled: bool) -> void:
+	roll_button.disabled = not enabled
+	
+	if enabled: 
+		roll_button.text = "ROLL BONUS"
+	else: 
+		roll_button.text = "ROLLED"
