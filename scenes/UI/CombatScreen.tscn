@@ -152,14 +152,66 @@ layout_mode = 2
 [node name="AttackerBonusDef" type="Label" parent="Background/MainLayout/BottomSection/AttackerStatsPanel/AttackerStats" unique_id=1979663506]
 layout_mode = 2
 
-[node name="AttackerDice" type="GridContainer" parent="Background/MainLayout/BottomSection" unique_id=827441664]
+[node name="DiceArea" type="VBoxContainer" parent="Background/MainLayout/BottomSection" unique_id=2098144837]
 layout_mode = 2
-size_flags_horizontal = 6
+size_flags_horizontal = 3
 
-[node name="RollButton" type="Button" parent="Background/MainLayout/BottomSection" unique_id=1531651097]
+[node name="DamageRow" type="HBoxContainer" parent="Background/MainLayout/BottomSection/DiceArea" unique_id=1271576488]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="AttackerDamageDice" type="GridContainer" parent="Background/MainLayout/BottomSection/DiceArea/DamageRow" unique_id=622131841]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 12
+
+[node name="DefenderDamageDice" type="GridContainer" parent="Background/MainLayout/BottomSection/DiceArea/DamageRow" unique_id=1454520065]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 12
+
+[node name="RollRow" type="HBoxContainer" parent="Background/MainLayout/BottomSection/DiceArea" unique_id=561582368]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="AttackerRollDice" type="GridContainer" parent="Background/MainLayout/BottomSection/DiceArea/RollRow" unique_id=1886483341]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 12
+
+[node name="DefenderRollDice" type="GridContainer" parent="Background/MainLayout/BottomSection/DiceArea/RollRow" unique_id=269224464]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 12
+
+[node name="RollButton" type="Button" parent="Background/MainLayout/BottomSection/DiceArea" unique_id=1531651097]
 layout_mode = 2
 size_flags_horizontal = 6
 size_flags_vertical = 4
+
+[node name="BlockRow" type="HBoxContainer" parent="Background/MainLayout/BottomSection/DiceArea" unique_id=1045978221]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="AttackerBlockDice" type="GridContainer" parent="Background/MainLayout/BottomSection/DiceArea/BlockRow" unique_id=331159]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 12
+
+[node name="DefenderBlockDice" type="GridContainer" parent="Background/MainLayout/BottomSection/DiceArea/BlockRow" unique_id=2061978556]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 12
+
+[node name="AttackerDice" type="GridContainer" parent="Background/MainLayout/BottomSection" unique_id=827441664]
+layout_mode = 2
+size_flags_horizontal = 6
 
 [node name="DefenderDice" type="GridContainer" parent="Background/MainLayout/BottomSection" unique_id=1478855978]
 layout_mode = 2
